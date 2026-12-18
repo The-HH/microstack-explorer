@@ -1,0 +1,123 @@
+name: Frontend quality
+on:
+  push:
+    paths:
+      - "frontend/**"
+      - "tests/frontend/**"
+      - "services/access-api/dependency-check-suppressions.xml"
+      - "services/access-api/pom.xml"
+      - ".github/workflows/frontend-quality.yml"
+  pull_request:
+    paths:
+      - "frontend/**"
+      - "tests/frontend/**"
+      - "services/access-api/dependency-check-suppressions.xml"
+      - "services/access-api/pom.xml"
+      - ".github/workflows/frontend-quality.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-check:
+    runs-on: ubuntu-latest
+    env:
+      ODC_NVD_API_KEY: ${{ secrets.ODC_NVD_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Install shared backend starter
+        run: mvn --batch-mode --no-transfer-progress -f services/shared/pom.xml install
+      - name: Scan frontend and Access API dependencies
+        run: mvn --batch-mode --no-transfer-progress -DnvdApiKeyEnvironmentVariable=ODC_NVD_API_KEY -f services/access-api/pom.xml org.owasp:dependency-check-maven:13.0.0:check
+      - name: Upload Dependency-Check report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependency-check-frontend
+          path: services/access-api/target/dependency-check-report.*
+          if-no-files-found: ignore
+
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Check frontend formatting
+        working-directory: frontend
+        run: npm run format:check
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Run frontend unit tests
+        working-directory: frontend
+        run: npm test
+
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - shell
+          - electricity
+          - courses
+          - garfield
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Build ${{ matrix.app }}
+        working-directory: frontend
+        run: npm run build:${{ matrix.app }}
+      - name: Test Garfield MFE
+        if: matrix.app == 'garfield'
+        working-directory: frontend
+        run: npm run test:garfield
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Install Playwright browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright tests
+        working-directory: frontend
+        run: npm run test:e2e

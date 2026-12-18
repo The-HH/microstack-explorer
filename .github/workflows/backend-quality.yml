@@ -1,0 +1,45 @@
+name: Backend quality
+on:
+  push:
+    paths:
+      - "services/**"
+      - ".github/workflows/backend-quality.yml"
+  pull_request:
+    paths:
+      - "services/**"
+      - ".github/workflows/backend-quality.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      ODC_NVD_API_KEY: ${{ secrets.ODC_NVD_API_KEY }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - access-api
+          - courses-api
+          - electricity-api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Install shared backend starter
+        run: mvn --batch-mode --no-transfer-progress -f services/shared/pom.xml install
+      - name: Verify ${{ matrix.service }}
+        run: mvn --batch-mode --no-transfer-progress -DnvdApiKeyEnvironmentVariable=ODC_NVD_API_KEY -f "services/${{ matrix.service }}/pom.xml" verify
+      - name: Upload Dependency-Check report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependency-check-${{ matrix.service }}
+          path: services/${{ matrix.service }}/target/dependency-check-report.*
+          if-no-files-found: ignore
