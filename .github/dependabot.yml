@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /services/access-api
+    schedule:
+      interval: weekly
+  - package-ecosystem: maven
+    directory: /services/courses-api
+    schedule:
+      interval: weekly
+  - package-ecosystem: maven
+    directory: /services/electricity-api
+    schedule:
+      interval: weekly
+  - package-ecosystem: maven
+    directory: /services/shared/learning-lab-backend-starter
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
