@@ -68,7 +68,7 @@ jobs:
             fi
           done
       - name: Install Postman CLI
-        run: npm install --global postman-cli@1.96.0
+        run: npm install --global postman-cli@1.102.0
       - name: Install Postman test script
         run: npm ci --prefix tests/api/postman
       - name: Run Postman collection
