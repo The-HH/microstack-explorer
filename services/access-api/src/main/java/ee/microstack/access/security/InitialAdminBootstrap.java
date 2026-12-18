@@ -53,8 +53,8 @@ public class InitialAdminBootstrap implements ApplicationRunner {
             throw new IllegalStateException(
                     "Bootstrap administrator password must contain 16 to 72 UTF-8 bytes");
         }
-        if (users.findByUsername(username).isPresent()) {
-            log.info("Initial administrator bootstrap skipped because the configured username already exists");
+        if (users.count() > 0) {
+            log.info("Initial administrator bootstrap skipped because the user table is not empty");
             return;
         }
 
