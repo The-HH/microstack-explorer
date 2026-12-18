@@ -76,6 +76,9 @@ management:
     tags:
       environment: "${APP_ENV:unknown}"
 security:
+  bootstrap-admin:
+    username: "${ACCESS_BOOTSTRAP_ADMIN_USERNAME:}"
+    password: "${ACCESS_BOOTSTRAP_ADMIN_PASSWORD:}"
   password:
     # Higher BCrypt strength costs more CPU during password hashing and verification.
     bcrypt-strength: "${PASSWORD_BCRYPT_STRENGTH:10}"
