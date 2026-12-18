@@ -1,0 +1,8 @@
+observability:
+  http-log:
+    max-body-bytes: "${OBSERVABILITY_HTTP_LOG_MAX_BODY_BYTES:8192}"
+    max-fields: "${OBSERVABILITY_HTTP_LOG_MAX_FIELDS:64}"
+    max-values-per-field: "${OBSERVABILITY_HTTP_LOG_MAX_VALUES_PER_FIELD:8}"
+    max-value-length: "${OBSERVABILITY_HTTP_LOG_MAX_VALUE_LENGTH:256}"
+    max-nesting-depth: "${OBSERVABILITY_HTTP_LOG_MAX_NESTING_DEPTH:16}"
+    readable: "${OBSERVABILITY_HTTP_LOG_READABLE:false}"
