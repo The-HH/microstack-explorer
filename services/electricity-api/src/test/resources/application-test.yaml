@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:electricity-testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+security:
+  cors:
+    allowed-origins: "http://localhost:4201,http://127.0.0.1:4201"
+  jwt:
+    secret: test-only-jwt-signing-secret-at-least-32-bytes
+    issuer: microstack-access-api
+    audience: microstack-api
+services:
+  access-api:
+    base-url: http://localhost:8081
