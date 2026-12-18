@@ -1,0 +1,188 @@
+<section class="range-controls" aria-label="Ajavahemik">
+  <div class="segments" role="group" aria-label="Vali ajavahemik">
+    <button
+      type="button"
+      [class.active]="timeScale() === 'DAY'"
+      [attr.aria-pressed]="timeScale() === 'DAY'"
+      (click)="setTimeScale('DAY')"
+    >
+      Päev
+    </button>
+    <button
+      type="button"
+      [class.active]="timeScale() === 'WEEK'"
+      [attr.aria-pressed]="timeScale() === 'WEEK'"
+      (click)="setTimeScale('WEEK')"
+    >
+      Nädal
+    </button>
+    <button
+      type="button"
+      [class.active]="timeScale() === 'MONTH'"
+      [attr.aria-pressed]="timeScale() === 'MONTH'"
+      (click)="setTimeScale('MONTH')"
+    >
+      Kuu
+    </button>
+    <button
+      type="button"
+      [class.active]="timeScale() === 'YEAR'"
+      [attr.aria-pressed]="timeScale() === 'YEAR'"
+      (click)="setTimeScale('YEAR')"
+    >
+      Aasta
+    </button>
+  </div>
+  <div class="period-navigation">
+    <div class="range-divider" aria-hidden="true"></div>
+    <button
+      class="arrow"
+      type="button"
+      aria-label="Eelmine periood"
+      [disabled]="!canGoPrevious()"
+      (click)="movePeriod(-1)"
+    >
+      ‹
+    </button>
+    <div class="calendar-picker">
+      <button
+        #dateTrigger
+        class="date-control date-trigger"
+        type="button"
+        [attr.aria-expanded]="calendarOpen()"
+        aria-haspopup="dialog"
+        (click)="toggleCalendar()"
+      >
+        {{ frameLabel() }}
+        <span aria-hidden="true">▾</span>
+      </button>
+      @if (calendarOpen()) {
+        <div
+          class="calendar-popover"
+          role="dialog"
+          [attr.aria-label]="'Vali periood: ' + timeScale().toLowerCase()"
+        >
+          @if (timeScale() === 'DAY' || timeScale() === 'WEEK') {
+            <div class="calendar-heading">
+              <button
+                type="button"
+                aria-label="Eelmine kuu"
+                [disabled]="!canViewPreviousMonth()"
+                (click)="moveCalendarMonth(-1)"
+              >
+                ‹
+              </button>
+              <strong>{{ monthLabel() }}</strong>
+              <button
+                type="button"
+                aria-label="Järgmine kuu"
+                [disabled]="!canViewNextMonth()"
+                (click)="moveCalendarMonth(1)"
+              >
+                ›
+              </button>
+            </div>
+            <div class="calendar-grid" [class.week-picker]="timeScale() === 'WEEK'">
+              @for (label of ['E', 'T', 'K', 'N', 'R', 'L', 'P']; track label) {
+                <span class="weekday-label">{{ label }}</span>
+              }
+              @for (row of calendarRows(); track $index) {
+                @if (timeScale() === 'WEEK') {
+                  <button
+                    class="calendar-week"
+                    type="button"
+                    [class.selected]="row[0].selected"
+                    [disabled]="row[0].disabled"
+                    [attr.aria-pressed]="row[0].selected"
+                    [attr.aria-label]="'Select week starting ' + row[0].key"
+                    (click)="selectCalendarDay(row[0])"
+                  >
+                    @for (day of row; track day.key) {
+                      <span [class.outside-month]="!day.inMonth">{{ day.number }}</span>
+                    }
+                  </button>
+                } @else {
+                  @for (day of row; track day.key) {
+                    <button
+                      class="calendar-day"
+                      type="button"
+                      [class.outside-month]="!day.inMonth"
+                      [class.selected]="day.selected"
+                      [disabled]="day.disabled"
+                      [attr.aria-label]="day.key"
+                      [attr.aria-pressed]="day.selected"
+                      (click)="selectCalendarDay(day)"
+                    >
+                      {{ day.number }}
+                    </button>
+                  }
+                }
+              }
+            </div>
+          } @else if (timeScale() === 'MONTH') {
+            <div class="calendar-heading">
+              <button
+                type="button"
+                aria-label="Eelmine aasta"
+                [disabled]="!canViewPreviousMonth()"
+                (click)="moveCalendarMonth(-1)"
+              >
+                ‹
+              </button>
+              <strong>{{ viewYear() }}</strong>
+              <button
+                type="button"
+                aria-label="Järgmine aasta"
+                [disabled]="!canViewNextMonth()"
+                (click)="moveCalendarMonth(1)"
+              >
+                ›
+              </button>
+            </div>
+            <div class="month-grid">
+              @for (month of monthOptions; track month.key) {
+                <button
+                  class="month-option"
+                  type="button"
+                  [class.selected]="frameValue() === viewYear() + '-' + month.key"
+                  [attr.aria-pressed]="frameValue() === viewYear() + '-' + month.key"
+                  [disabled]="
+                    viewYear() + '-' + month.key < minFrame() ||
+                    viewYear() + '-' + month.key > maxFrame()
+                  "
+                  (click)="selectMonth(month.key)"
+                >
+                  {{ month.label }}
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="calendar-heading year-heading"><strong>Vali aasta</strong></div>
+            <div class="year-grid">
+              @for (year of yearOptions; track year) {
+                <button
+                  class="year-option"
+                  type="button"
+                  [class.selected]="frameValue() === '' + year"
+                  [attr.aria-pressed]="frameValue() === '' + year"
+                  (click)="selectYear(year)"
+                >
+                  {{ year }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+    <button
+      class="arrow"
+      type="button"
+      aria-label="Järgmine periood"
+      [disabled]="!canGoNext()"
+      (click)="movePeriod(1)"
+    >
+      ›
+    </button>
+  </div>
+</section>

@@ -1,0 +1,277 @@
+.chart-card {
+  padding: 22px 24px 17px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.dashboard > .measurement-heading {
+  margin-bottom: 0;
+}
+
+.chart-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.chart-heading h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.chart-heading p {
+  margin: 7px 0 0;
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.chart-heading p span {
+  padding: 0 5px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-top: 6px;
+  color: var(--color-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.consumption-key {
+  width: 20px;
+  height: 12px;
+  border-radius: 4px;
+  background: #1765f6;
+}
+
+.cost-key {
+  position: relative;
+  width: 22px;
+  height: 2px;
+  background: #9a5700;
+}
+
+.cost-key::after {
+  position: absolute;
+  top: -4px;
+  left: 8px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #9a5700;
+  border-radius: 50%;
+  background: var(--color-surface);
+  content: '';
+}
+
+.axis-units {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 9px 0 28px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(260px, 27vw, 330px);
+  margin-top: 4px;
+}
+
+.chart-canvas {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.grid-line {
+  stroke: #e5e9f0;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.axis-line {
+  stroke: #d8deea;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.axis-label,
+.category-label {
+  fill: #52616d;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.category-label {
+  fill: #203448;
+  font-size: 12px;
+}
+
+.consumption-bar {
+  fill: #1765f6;
+}
+
+.chart-hit-area {
+  fill: transparent;
+  cursor: crosshair;
+  outline: none;
+}
+
+.chart-hit-area:focus-visible {
+  fill: rgb(57 150 255 / 12%);
+  stroke: #1765f6;
+  stroke-dasharray: 4 3;
+  stroke-width: 1;
+}
+
+.cost-line {
+  fill: none;
+  stroke: #9a5700;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.cost-point {
+  fill: #fff;
+  stroke: #9a5700;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.chart-tooltip {
+  position: absolute;
+  z-index: 2;
+  top: 16%;
+  display: grid;
+  min-width: 190px;
+  gap: 5px;
+  padding: 10px 12px;
+  transform: translateX(-50%);
+  border-radius: 5px;
+  background: #142951;
+  box-shadow: 0 4px 12px rgb(15 31 62 / 22%);
+  color: #fff;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.chart-tooltip > span {
+  display: grid;
+  grid-template-columns: 8px 1fr auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.chart-tooltip b {
+  padding-left: 14px;
+}
+
+.tooltip-consumption-dot,
+.tooltip-cost-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2877ff;
+}
+
+.tooltip-cost-dot {
+  background: var(--color-surface);
+  outline: 1px solid #fff;
+}
+
+.chart-data-details {
+  margin-top: 7px;
+  color: var(--color-brand-strong);
+  font-size: 12px;
+}
+
+.chart-data-details summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.chart-data-details table {
+  width: 100%;
+  margin-top: 12px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: var(--color-text);
+  text-align: left;
+  font-size: 12px;
+}
+
+.chart-data-details th:first-child {
+  width: 32%;
+  text-align: left;
+}
+
+.chart-data-details th:nth-child(n + 2),
+.chart-data-details td:nth-child(n + 2) {
+  text-align: right;
+}
+
+.chart-data-details caption {
+  padding: 8px;
+  text-align: left;
+  font-weight: 700;
+}
+
+.chart-data-details th,
+.chart-data-details td {
+  padding: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+@media (max-width: 900px) {
+  .chart-card {
+    padding: 20px 16px 14px;
+  }
+
+  .chart-heading {
+    flex-direction: column;
+  }
+
+  .measurement-heading {
+    align-items: flex-start;
+  }
+
+  .legend {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .legend {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .chart-tooltip {
+    min-width: 155px;
+    font-size: 10px;
+  }
+
+  .measurement-identity {
+    max-width: 100%;
+  }
+}
