@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - include:
+      file: db.changelog-master.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: local/001-reset-and-seed-eic-access-data.sql
+      relativeToChangelogFile: true
+  - include:
+      file: local/002-seed-demo-consumption.sql
+      relativeToChangelogFile: true
+  - include:
+      file: local/003-seed-demo2-consumption.sql
+      relativeToChangelogFile: true

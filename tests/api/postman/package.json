@@ -1,0 +1,7 @@
+{
+  "name": "microstack-lab-postman-tests",
+  "private": true,
+  "scripts": {
+    "test": "node run-postman.mjs"
+  }
+}

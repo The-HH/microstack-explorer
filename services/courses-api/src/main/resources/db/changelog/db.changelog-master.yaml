@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: changes/001-create-person-course-access.sql
+      relativeToChangelogFile: true

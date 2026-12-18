@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: db.changelog-master.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: local/001-reset-and-seed-course-access-data.sql
+      relativeToChangelogFile: true
