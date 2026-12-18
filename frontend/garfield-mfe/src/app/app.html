@@ -1,0 +1,42 @@
+<main class="mfe-shell">
+  <header class="mfe-topbar">
+    <a class="brand" [href]="shellOrigin" aria-label="Tagasi Microstack Lab töölauale">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-name">microstack<span>lab</span></span>
+    </a>
+    <div class="topbar-meta">
+      <span class="product-label">
+        <span class="product-symbol" aria-hidden="true">D</span> DRUM AND BASS
+      </span>
+      <span class="divider" aria-hidden="true"></span>
+      <a [href]="shellOrigin">Tagasi töölauale <span aria-hidden="true">↗</span></a>
+      <span class="divider" aria-hidden="true"></span>
+      <button class="logout-button" type="button" (click)="logout()" [disabled]="loggingOut()">
+        {{ loggingOut() ? 'Logime välja…' : 'Logi välja' }}
+      </button>
+    </div>
+  </header>
+
+  <section class="content" aria-labelledby="page-title">
+    <p class="eyebrow">MIKROFRONTEND <span>·</span> DRUM AND BASS</p>
+    <h1 id="page-title">Drum and bass</h1>
+
+    @if (loading()) {
+      <p class="status" role="status">Kontrollin ligipääsu…</p>
+    } @else if (error()) {
+      <p class="status error" role="alert">{{ error() }}</p>
+    } @else if (authorized()) {
+      <figure>
+        <img [src]="imageSource()" alt="Garfield mängib trumme" />
+      </figure>
+      <button
+        class="toggle-button"
+        type="button"
+        (click)="toggleImage()"
+        [attr.aria-pressed]="isGif()"
+      >
+        {{ isGif() ? 'Puhka' : 'Mängi' }}
+      </button>
+    }
+  </section>
+</main>
