@@ -1,0 +1,35 @@
+spring:
+  datasource:
+    url: "${SPRING_DATASOURCE_URL:jdbc:h2:mem:electricitydb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}"
+    username: "${SPRING_DATASOURCE_USERNAME:sa}"
+    password: "${SPRING_DATASOURCE_PASSWORD:}"
+    driver-class-name: org.h2.Driver
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-local.yaml
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+management:
+  metrics:
+    tags:
+      environment: "${APP_ENV:local}"
+  tracing:
+    sampling:
+      probability: 1.0
+logging:
+  structured:
+    ecs:
+      service:
+        environment: "${APP_ENV:local}"
+observability:
+  http-log:
+    readable: true
+security:
+  cors:
+    allowed-origins: "${ELECTRICITY_API_CORS_ALLOWED_ORIGINS:http://localhost:4201,http://127.0.0.1:4201}"
+services:
+  access-api:
+    base-url: "${ACCESS_API_BASE_URL:http://localhost:8081}"
