@@ -1,0 +1,71 @@
+@if (isAdmin() && active()) {
+  <section class="management-panel" aria-labelledby="feature-admin-title">
+    <div class="management-heading">
+      <div>
+        <p class="eyebrow">ADMINISTRAATORI TÖÖRIIST</p>
+        <h2 id="feature-admin-title">Mikrofrontendide nähtavuse haldus</h2>
+        <p class="management-intro">
+          Lülita töölaual iga mikrofrontend kõigi kasutajate jaoks sisse või välja. Rakendustes
+          kuvatavaid EIC-sid ja kursusi halda vastavate rakenduste õiguste vaadetes.
+        </p>
+      </div>
+      <span class="admin-badge"><span aria-hidden="true">✓</span> Administraator</span>
+    </div>
+
+    <div class="management-body" [attr.aria-busy]="loading() || savingFeature() !== null">
+      @if (loading()) {
+        <p class="feature-loading" role="status">Laadin mikrofrontendide olekuid…</p>
+      } @else {
+        <div class="feature-list" role="group" aria-label="Mikrofrontendid">
+          @for (feature of featureFlags(); track feature.featureKey) {
+            <article class="feature-row">
+              <span
+                class="feature-symbol"
+                [class.electricity]="feature.featureKey === 'electricity'"
+                [class.courses]="feature.featureKey === 'courses'"
+                [class.garfield]="feature.featureKey === 'garfield'"
+                aria-hidden="true"
+              >
+                {{
+                  feature.featureKey === 'electricity'
+                    ? 'E'
+                    : feature.featureKey === 'courses'
+                      ? 'K'
+                      : 'D'
+                }}
+              </span>
+              <div class="feature-info">
+                <strong>{{ featureName(feature.featureKey) }}</strong>
+                <small>{{
+                  feature.enabled ? 'Nähtav kõigile kasutajatele' : 'Peidetud kõigi kasutajate eest'
+                }}</small>
+              </div>
+              <label class="feature-switch">
+                <span class="visually-hidden">{{ featureName(feature.featureKey) }} töölaual</span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  [checked]="feature.enabled"
+                  [disabled]="savingFeature() !== null"
+                  (change)="updateFeature(feature, $event)"
+                />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-state">{{ feature.enabled ? 'Sees' : 'Väljas' }}</span>
+              </label>
+            </article>
+          }
+        </div>
+      }
+
+      @if (savingFeature()) {
+        <p class="feedback" role="status">Salvestan muudatust…</p>
+      }
+      @if (errorMessage()) {
+        <p class="feedback feedback-error" role="alert">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="feedback feedback-success" role="status">{{ successMessage() }}</p>
+      }
+    </div>
+  </section>
+}
