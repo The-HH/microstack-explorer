@@ -1,0 +1,100 @@
+spring:
+  config:
+    import: classpath:starter-web.yaml
+  application:
+    name: access-api
+  datasource:
+    url: "${SPRING_DATASOURCE_URL}"
+    username: "${SPRING_DATASOURCE_USERNAME}"
+    password: "${SPRING_DATASOURCE_PASSWORD}"
+    driver-class-name: "${SPRING_DATASOURCE_DRIVER_CLASS_NAME}"
+    hikari:
+      connection-timeout: "${DB_CONNECTION_TIMEOUT_MS:5000}"
+      maximum-pool-size: "${DB_POOL_MAX_SIZE:10}"
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      jakarta.persistence.query.timeout: "${DB_QUERY_TIMEOUT_MS:10000}"
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+logging:
+  structured:
+    format:
+      console: ecs
+    ecs:
+      service:
+        environment: "${APP_ENV:unknown}"
+        version: "${APP_VERSION:0.1.0}"
+    json:
+      rename:
+        traceId: trace.id
+        spanId: span.id
+        requestId: http.request.id
+
+server:
+  port: "${ACCESS_API_PORT:8081}"
+  address: "${SERVER_ADDRESS:127.0.0.1}"
+  # Keep disabled unless the app is reachable only through an ingress that overwrites forwarded headers.
+  # When enabled, forwarded client IPs are used by the login IP rate limit.
+  forward-headers-strategy: "${SERVER_FORWARD_HEADERS_STRATEGY:none}"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      show-details: never
+  tracing:
+    sampling:
+      probability: "${TRACING_SAMPLING_PROBABILITY:0.1}"
+    export:
+      otlp:
+        enabled: "${OTEL_TRACING_EXPORT_ENABLED:false}"
+  opentelemetry:
+    resource-attributes:
+      service.namespace: microstack-lab
+      service.name: "${spring.application.name}"
+      service.version: "${APP_VERSION:0.1.0}"
+    tracing:
+      export:
+        otlp:
+          endpoint: "${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}"
+  otlp:
+    metrics:
+      export:
+        enabled: "${OTEL_METRICS_EXPORT_ENABLED:false}"
+        url: "${OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:http://localhost:4318/v1/metrics}"
+  metrics:
+    tags:
+      environment: "${APP_ENV:unknown}"
+security:
+  password:
+    # Higher BCrypt strength costs more CPU during password hashing and verification.
+    bcrypt-strength: "${PASSWORD_BCRYPT_STRENGTH:10}"
+  jwt:
+    secret: "${JWT_SECRET}"
+    issuer: "${JWT_ISSUER:microstack-access-api}"
+    audience: "${JWT_AUDIENCE:microstack-api}"
+    expires-in-seconds: "${JWT_EXPIRES_IN_SECONDS:900}"
+  refresh-cookie-secure: "${REFRESH_COOKIE_SECURE:true}"
+  refresh-token:
+    expires-in-seconds: "${REFRESH_TOKEN_EXPIRES_IN_SECONDS:604800}"
+    rotation-grace-seconds: "${REFRESH_TOKEN_ROTATION_GRACE_SECONDS:5}"
+  cors:
+    # Comma-separated exact origins; configure explicitly in every active profile.
+    allowed-origins: "${ACCESS_API_CORS_ALLOWED_ORIGINS}"
+  login-rate-limit:
+    # Failed logins are limited per exact username and client IP in the rolling time window.
+    # Username matching is case-sensitive, like the authentication lookup.
+    max-attempts: "${LOGIN_RATE_LIMIT_MAX_ATTEMPTS:5}"
+    max-ip-attempts: "${LOGIN_RATE_LIMIT_MAX_IP_ATTEMPTS:30}"
+    window-seconds: "${LOGIN_RATE_LIMIT_WINDOW_SECONDS:60}"
+    # A shared ingress limit is still recommended for volumetric attacks.
