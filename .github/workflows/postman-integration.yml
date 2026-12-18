@@ -1,0 +1,92 @@
+name: Postman integration
+
+on:
+  push:
+    paths:
+      - "services/**"
+      - "tests/api/postman/**"
+      - ".github/workflows/postman-integration.yml"
+  pull_request:
+    paths:
+      - "services/**"
+      - "tests/api/postman/**"
+      - ".github/workflows/postman-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postman:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      JWT_SECRET: "microstack-postman-integration-test-key-2026"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install shared backend starter
+        run: mvn --batch-mode --no-transfer-progress -f services/shared/pom.xml install
+      - name: Start APIs
+        shell: bash
+        env:
+          ACCESS_BOOTSTRAP_ADMIN_USERNAME: admin
+          ACCESS_BOOTSTRAP_ADMIN_PASSWORD: ${{ secrets.POSTMAN_ADMIN_PASSWORD }}
+        run: |
+          nohup mvn --batch-mode --no-transfer-progress -f services/access-api/pom.xml spring-boot:run -Dspring-boot.run.profiles=local > "$RUNNER_TEMP/access-api.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/access-api.pid"
+          nohup mvn --batch-mode --no-transfer-progress -f services/electricity-api/pom.xml spring-boot:run -Dspring-boot.run.profiles=local > "$RUNNER_TEMP/electricity-api.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/electricity-api.pid"
+          nohup mvn --batch-mode --no-transfer-progress -f services/courses-api/pom.xml spring-boot:run -Dspring-boot.run.profiles=local > "$RUNNER_TEMP/courses-api.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/courses-api.pid"
+      - name: Wait for APIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for url in \
+            http://localhost:8081/actuator/health \
+            http://localhost:8082/actuator/health \
+            http://localhost:8083/actuator/health; do
+            ready=false
+            for attempt in {1..90}; do
+              if curl --fail --silent "$url" > /dev/null; then
+                ready=true
+                break
+              fi
+              sleep 2
+            done
+            if [ "$ready" != true ]; then
+              echo "API did not become healthy: $url"
+              exit 1
+            fi
+          done
+      - name: Install Postman CLI
+        run: npm install --global postman-cli@1.96.0
+      - name: Install Postman test script
+        run: npm ci --prefix tests/api/postman
+      - name: Run Postman collection
+        run: npm test --prefix tests/api/postman
+        env:
+          POSTMAN_ADMIN_PASSWORD: ${{ secrets.POSTMAN_ADMIN_PASSWORD }}
+      - name: Show API logs on failure
+        if: failure()
+        shell: bash
+        run: |
+          for log in "$RUNNER_TEMP"/access-api.log "$RUNNER_TEMP"/electricity-api.log "$RUNNER_TEMP"/courses-api.log; do
+            echo "===== $log ====="
+            if [ -f "$log" ]; then tail -n 200 "$log"; fi
+          done
+      - name: Upload Postman JUnit report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: postman-junit-report
+          path: tests/api/postman/target/postman-results.xml
+          if-no-files-found: warn
