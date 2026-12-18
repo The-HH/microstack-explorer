@@ -1,0 +1,48 @@
+# Local environment files. Keep the safe template in version control.
+.env
+.env.*
+!.env.example
+
+# Markdown and PowerShell files
+*.md
+!Readme.md
+*.ps1
+docs/
+
+# IDE and editor state
+.idea/
+.codex/
+.agents/
+.vscode/*.local.*
+.vscode/.ropeproject/
+
+# Frontend dependencies, caches, builds, and test output
+node_modules/
+dist/
+build/
+out-tsc/
+.angular/
+coverage/
+playwright-report/
+test-results/
+.sass-cache/
+
+# Java and other compiled output
+target/
+*.class
+
+# Logs and local databases
+*.log
+*.mv.db
+*.trace.db
+
+# Local secrets and signing material
+*.pem
+*.key
+*.p12
+*.jks
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
