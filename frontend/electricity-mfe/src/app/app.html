@@ -1,0 +1,65 @@
+@if (featureCheckComplete()) {
+  <main class="mfe-shell">
+    <a class="skip-link" href="#main-content">Liigu põhisisu juurde</a>
+    <header class="mfe-topbar">
+      <a
+        class="brand"
+        [href]="shellOrigin"
+        (click)="returnToShell($event)"
+        aria-label="Tagasi Microstack Lab töölauda"
+      >
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span class="brand-name">microstack<span>lab</span></span>
+      </a>
+      <div class="topbar-meta">
+        <span class="product-label"
+          ><span class="product-symbol" aria-hidden="true">E</span> ELEKTRIANDMED</span
+        >
+        <span class="divider" aria-hidden="true"></span>
+        <a [href]="shellOrigin" (click)="returnToShell($event)"
+          >Tagasi töölauale <span aria-hidden="true">↗</span></a
+        >
+        <span class="divider" aria-hidden="true"></span>
+        <button class="logout-button" type="button" (click)="logout()" [disabled]="loggingOut()">
+          {{ loggingOut() ? 'Logime välja…' : 'Logi välja' }}
+        </button>
+      </div>
+    </header>
+
+    <div id="main-content" class="mfe-content" tabindex="-1">
+      @if (loading()) {
+        <p class="request-state" role="status">Kontrollin elektriandmete ligipääsu…</p>
+      } @else if (error()) {
+        <div class="notice error-notice" role="alert">
+          <strong>Elektriandmeid ei saanud laadida</strong>
+          <p>{{ error() }}</p>
+        </div>
+      } @else if (results().length > 0) {
+        <app-consumption-dashboard
+          [eic]="selectedEic()"
+          [eics]="results()"
+          [accessToken]="accessToken()"
+          (eicChange)="selectEic($event)"
+        />
+      } @else {
+        <div class="empty-state">
+          <span class="empty-mark" aria-hidden="true">E</span>
+          <div>
+            <strong>Kehtivaid EIC õigusi ei leitud</strong>
+            <p>Kui ligipääs peaks olemas olema, pöördu administraatori poole.</p>
+          </div>
+        </div>
+      }
+
+      @if (accessToken()) {
+        <app-eic-access-admin [accessToken]="accessToken()" />
+      }
+
+      <footer class="mfe-footer">
+        <span>Microstack Lab <span class="footer-separator">·</span> Elektriandmed</span>
+        <span>Andmetele ligipääs kontrollitakse iga päringu korral.</span>
+      </footer>
+    </div>
+    <router-outlet />
+  </main>
+}

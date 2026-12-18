@@ -1,0 +1,53 @@
+{
+  "name": "microstack-frontend",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start:shell": "ng serve shell --host=127.0.0.1 --port=4200 --no-live-reload",
+    "start:electricity": "ng serve electricity-mfe --host=127.0.0.1 --port=4201",
+    "start:courses": "ng serve courses-mfe --host=127.0.0.1 --port=4202",
+    "start:garfield": "ng serve garfield-mfe --host=127.0.0.1 --port=4203",
+    "build": "npm run build:shell && npm run build:electricity && npm run build:courses && npm run build:garfield",
+    "build:shell": "ng build shell",
+    "build:electricity": "ng build electricity-mfe",
+    "build:courses": "ng build courses-mfe",
+    "build:garfield": "ng build garfield-mfe",
+    "test": "npm run test:shell && npm run test:electricity && npm run test:courses && npm run test:garfield",
+    "test:shell": "ng test shell --no-watch",
+    "test:electricity": "ng test electricity-mfe --no-watch",
+    "test:courses": "ng test courses-mfe --no-watch",
+    "test:garfield": "ng test garfield-mfe --no-watch",
+    "test:coverage": "npm run test:shell -- --coverage && npm run test:electricity -- --coverage && npm run test:courses -- --coverage && npm run test:garfield -- --coverage",
+    "test:e2e": "playwright test --config ../tests/frontend/playwright.config.ts",
+    "test:e2e:ui": "playwright test --ui --config ../tests/frontend/playwright.config.ts",
+    "format": "prettier --config .prettierrc --write \"**/*.{ts,html,css,json,md}\" \"../tests/frontend/**/*.{ts,html,css,json,md}\"",
+    "format:check": "prettier --config .prettierrc --check \"**/*.{ts,html,css,json,md}\" \"../tests/frontend/**/*.{ts,html,css,json,md}\""
+  },
+  "private": true,
+  "engines": {
+    "node": "^26.0.0",
+    "npm": ">=12"
+  },
+  "packageManager": "npm@12.2.2",
+  "dependencies": {
+    "@angular/common": "22.3.3",
+    "@angular/compiler": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/forms": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "@angular/router": "22.3.3",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.2.6",
+    "@angular/cli": "^22.2.6",
+    "@angular/compiler-cli": "22.3.3",
+    "@playwright/test": "^1.58.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.2",
+    "vitest": "^5.1.2"
+  }
+}

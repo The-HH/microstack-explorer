@@ -1,0 +1,227 @@
+<section class="dashboard" aria-label="Elektritarbimise vaade">
+  <header class="page-heading measurement-heading">
+    <div>
+      <p class="eyebrow">MIKROFRONTEND <span>·</span> ENERGIA</p>
+      <h1>Mõõtepunkt</h1>
+    </div>
+    <div class="measurement-identity">
+      @if (eics().length > 1) {
+        <label class="measurement-eic-select" for="measurement-eic-select">
+          <span class="visually-hidden">Vali mõõtepunkt</span>
+          <select id="measurement-eic-select" [value]="eic()" (change)="selectEic($event)">
+            @for (availableEic of eics(); track availableEic) {
+              <option [value]="availableEic">{{ availableEic }}</option>
+            }
+          </select>
+        </label>
+      } @else {
+        <em>{{ eic() }}</em>
+      }
+    </div>
+  </header>
+
+  <app-time-range-selector (rangeChange)="onRangeChange($event)" />
+
+  @if (requestState(); as state) {
+    @if (state.status === 'loading') {
+      <p class="request-state" role="status">Laen tarbimisandmeid…</p>
+    } @else if (state.status === 'error') {
+      <p class="request-state error-state" role="alert">{{ state.message }}</p>
+    } @else if (state.status === 'empty') {
+      <p class="request-state" role="status">Valitud perioodi kohta tarbimisandmeid ei leitud.</p>
+    } @else {
+      <section class="chart-card" aria-labelledby="chart-title">
+        <header class="chart-heading">
+          <div>
+            <h2 id="chart-title">Elektritarbimine ja kulu</h2>
+            <p>
+              {{ periodLabel() }} <span aria-hidden="true">·</span> Hind
+              {{ fixedPriceCentsPerKwh() }} ¢/kWh
+            </p>
+          </div>
+          <div class="legend" aria-label="Graafiku legend">
+            <span
+              ><i class="consumption-key" aria-hidden="true"></i>Tarbimine ({{
+                consumptionUnit()
+              }})</span
+            >
+            <span><i class="cost-key" aria-hidden="true"></i>Kulu (€)</span>
+          </div>
+        </header>
+        <div class="axis-units" aria-hidden="true">
+          <span>Tarbimine ({{ consumptionUnit() }})</span>
+          <span>Kulu (€)</span>
+        </div>
+        <div class="chart-wrap" (mouseleave)="hideTooltip()">
+          <svg
+            class="chart-canvas"
+            viewBox="0 0 1000 330"
+            preserveAspectRatio="none"
+            role="img"
+            [attr.aria-label]="'Elektritarbimine ' + consumptionUnit() + ' ja kulu eurodes'"
+            aria-describedby="chart-data-description"
+          >
+            @for (tick of ticks(); track tick.y) {
+              <line x1="58" [attr.y1]="tick.y" x2="944" [attr.y2]="tick.y" class="grid-line" />
+              <text x="48" [attr.y]="tick.y + 4" class="axis-label left-label" text-anchor="end">
+                {{ tick.consumption | number: '1.0-2' }}
+              </text>
+              <text x="952" [attr.y]="tick.y + 4" class="axis-label right-label">
+                {{ tick.cost | number: '1.0-2' }}
+              </text>
+            }
+            <line x1="58" y1="276" x2="944" y2="276" class="axis-line" />
+            @for (point of plotPoints(); track point.index) {
+              @if (point.consumption !== null) {
+                <rect
+                  class="consumption-bar"
+                  [attr.x]="point.barX"
+                  [attr.y]="point.barY"
+                  [attr.width]="point.barWidth"
+                  [attr.height]="point.barHeight"
+                  rx="7"
+                />
+              }
+              <text [attr.x]="point.x" y="299" class="category-label" text-anchor="middle">
+                {{ point.label }}
+              </text>
+              <rect
+                class="chart-hit-area"
+                [attr.x]="point.slotX"
+                y="42"
+                [attr.width]="point.slotWidth"
+                height="234"
+                tabindex="0"
+                [attr.aria-label]="
+                  point.tooltipLabel +
+                  ': ' +
+                  (point.consumption === null ? 'andmed puuduvad' : point.consumption) +
+                  ' ' +
+                  consumptionUnit() +
+                  ', ' +
+                  (point.cost === null ? 'andmed puuduvad' : point.cost) +
+                  ' eurot'
+                "
+                (mouseenter)="showTooltip(point.index)"
+                (focus)="showTooltip(point.index)"
+              />
+            }
+            @if (costPath()) {
+              <path [attr.d]="costPath()" class="cost-line" />
+            }
+            @for (point of plotPoints(); track point.index) {
+              @if (point.cost !== null) {
+                <circle [attr.cx]="point.x" [attr.cy]="point.costY" r="4.5" class="cost-point" />
+              }
+            }
+          </svg>
+          @if (activePoint(); as point) {
+            <div class="chart-tooltip" [style.left]="tooltipLeft()" role="status">
+              <strong>{{ point.tooltipLabel }}</strong>
+              <span
+                ><i class="tooltip-consumption-dot" aria-hidden="true"></i>Tarbimine ({{
+                  consumptionUnit()
+                }})
+                <b>{{
+                  point.consumption === null ? '—' : (point.consumption | number: '1.2-2')
+                }}</b></span
+              >
+              <span
+                ><i class="tooltip-cost-dot" aria-hidden="true"></i>Kulu (€)
+                <b>{{ point.cost === null ? '—' : (point.cost | number: '1.2-2') }}</b></span
+              >
+            </div>
+          }
+        </div>
+        <p id="chart-data-description" class="visually-hidden">
+          Graafiku väärtused on loetavad allolevas tabelis.
+        </p>
+        <details
+          class="chart-data-details"
+          [open]="chartDataTableOpen()"
+          (toggle)="onChartDataTableToggle($event)"
+        >
+          <summary>Vaata graafiku andmetabelit</summary>
+          <table>
+            <caption>
+              {{
+                periodLabel()
+              }}: tarbimine ja kulu
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Periood</th>
+                <th scope="col">Tarbimine ({{ consumptionUnit() }})</th>
+                <th scope="col">Kulu (€)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of accessibleRows(); track row.period) {
+                <tr>
+                  <th scope="row">{{ row.period }}</th>
+                  <td>{{ row.consumption }}</td>
+                  <td>{{ row.cost }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <section class="summary-grid" aria-label="Tarbimise kokkuvõte">
+        <article class="summary-card consumption-card">
+          <span class="summary-icon bolt" aria-hidden="true">ϟ</span>
+          <div>
+            <p>Tarbimine</p>
+            <strong
+              >{{ consumptionTotal() | number: '1.2-2' }} {{ summaryConsumptionUnit() }}</strong
+            >
+          </div>
+        </article>
+        <article class="summary-card cost-card">
+          <span class="summary-icon coins" aria-hidden="true">◉</span>
+          <div>
+            <p>Hinnanguline kulu</p>
+            <strong>{{
+              chartData()?.totalCost ?? 0 | currency: 'EUR' : 'symbol' : '1.2-2'
+            }}</strong>
+          </div>
+        </article>
+        <article class="summary-card price-card">
+          <span class="summary-icon tag" aria-hidden="true">◇</span>
+          <div>
+            <p>Fikseeritud hind</p>
+            <div class="price-input">
+              <input
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                aria-label="Hind eurosentides kilovatt-tunni kohta"
+                [value]="priceInputText()"
+                (input)="onPriceInput($event)"
+              />
+              <span>¢/kWh</span>
+            </div>
+          </div>
+        </article>
+      </section>
+      <p class="visually-hidden" role="status" aria-live="polite">{{ priceInputMessage() }}</p>
+    }
+  }
+
+  @if (requestState().status !== 'error') {
+    <div class="history-row">
+      <button
+        type="button"
+        class="download-button"
+        (click)="downloadHistory()"
+        [disabled]="downloading()"
+      >
+        {{ downloading() ? 'Koostan faili…' : '↓ Laadi ajalugu alla' }}
+      </button>
+      @if (downloadError()) {
+        <p class="error-state" role="alert">{{ downloadError() }}</p>
+      }
+    </div>
+  }
+</section>

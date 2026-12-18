@@ -1,0 +1,102 @@
+@if (featureCheckComplete()) {
+  <main class="mfe-shell">
+    <a class="skip-link" href="#main-content">Liigu põhisisu juurde</a>
+    <header class="mfe-topbar">
+      <a
+        class="brand"
+        [href]="shellOrigin"
+        (click)="returnToShell($event)"
+        aria-label="Tagasi Microstack Lab töölauda"
+      >
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span class="brand-name">microstack<span>lab</span></span>
+      </a>
+      <div class="topbar-meta">
+        <span class="product-label"
+          ><span class="product-symbol courses-symbol" aria-hidden="true">K</span> KURSUSED</span
+        ><span class="divider" aria-hidden="true"></span
+        ><a [href]="shellOrigin" (click)="returnToShell($event)"
+          >Tagasi töölauale <span aria-hidden="true">↗</span></a
+        >
+        <span class="divider" aria-hidden="true"></span>
+        <button class="logout-button" type="button" (click)="logout()" [disabled]="loggingOut()">
+          {{ loggingOut() ? 'Logime välja…' : 'Logi välja' }}
+        </button>
+      </div>
+    </header>
+
+    <div id="main-content" class="mfe-content" tabindex="-1">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">MIKROFRONTEND <span>·</span> ÕPPIMINE</p>
+          <h1>Minu kursused</h1>
+          <p class="page-subtitle">Sinu õpiteekond ja sulle määratud kursused.</p>
+        </div>
+        <span class="secure-pill"
+          ><span class="status-dot" aria-hidden="true"></span> Turvaline seanss</span
+        >
+      </section>
+
+      <section class="data-panel" aria-labelledby="courses-panel-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="courses-panel-title">Sinu õppekogu</h2>
+            <p>Kuvatakse ainult sinu kontole määratud kursused.</p>
+          </div>
+          @if (!loading() && !error()) {
+            <span class="result-count">{{ results().length }} KURSUST</span>
+          }
+        </div>
+
+        @if (loading()) {
+          <div class="loading-state" role="status">
+            <span class="loading-spinner" aria-hidden="true"></span>
+            <div>
+              <strong>Laen sinu kursusi</strong>
+              <p>Kontrollin ligipääse ja küsin kursuste loendi.</p>
+            </div>
+          </div>
+        } @else if (error()) {
+          <div class="notice error-notice" role="alert">
+            <span class="notice-mark" aria-hidden="true">!</span>
+            <div>
+              <strong>Kursusi ei saanud laadida</strong>
+              <p>{{ error() }}</p>
+            </div>
+          </div>
+        } @else if (results().length > 0) {
+          <div class="result-list course-list">
+            @for (result of results(); track result.courseId) {
+              <article class="result-card course-card">
+                <span class="result-symbol course-result-symbol" aria-hidden="true">K</span>
+                <div class="result-info">
+                  <small>KURSUS</small><strong>{{ result.courseId }}</strong
+                  ><span>{{ result.message }}</span>
+                </div>
+                <span class="result-open" aria-hidden="true">↗</span>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <span class="empty-mark course-empty-mark" aria-hidden="true">K</span>
+            <div>
+              <strong>Sulle pole veel kursusi määratud</strong>
+              <p>Kui ootad ligipääsu kursusele, pöördu administraatori poole.</p>
+            </div>
+          </div>
+        }
+      </section>
+
+      @if (accessToken()) {
+        <app-course-access-admin [accessToken]="accessToken()" />
+      }
+
+      <footer class="mfe-footer">
+        <span>Microstack Lab <span class="footer-separator">·</span> Kursused</span
+        ><span>Kursuse ligipääs kontrollitakse iga päringu korral.</span>
+      </footer>
+    </div>
+    <router-outlet />
+  </main>
+}
