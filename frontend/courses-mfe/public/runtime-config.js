@@ -1,0 +1,1 @@
+window.microstackRuntimeConfig = window.microstackRuntimeConfig || {};

@@ -1,0 +1,127 @@
+@if (isAdmin()) {
+  <section class="access-admin" aria-labelledby="course-admin-title">
+    <aside class="todo-notice">
+      <strong>TODO</strong> – selle vaate töö pole veel lõpuni viidud.
+    </aside>
+    <div class="admin-heading">
+      <div>
+        <p class="eyebrow">HALDUS</p>
+        <h2 id="course-admin-title">Kursuseõiguste haldus</h2>
+        <p>
+          Määra, milliseid kursusi kasutaja Kursuste rakenduses näeb. Rakenduse enda nähtavust muuda
+          töölaua Ligipääsude halduses.
+        </p>
+      </div>
+      <span class="admin-badge">Administraator</span>
+    </div>
+    <div class="user-select">
+      <label for="course-user">Kasutaja</label>
+      <select
+        id="course-user"
+        [value]="selectedSubject()"
+        (change)="selectUser($any($event.target).value)"
+      >
+        <option value="">Vali kasutaja</option>
+        @for (user of adminUsers(); track user.subject) {
+          <option [value]="user.subject">{{ user.username }} · {{ user.subject }}</option>
+        }
+      </select>
+      <small>Vali kasutaja, kelle kursuseõigusi soovid vaadata.</small>
+    </div>
+
+    @if (selectedSubject()) {
+      <div class="rights-section">
+        <div class="rights-heading">
+          <div>
+            <h3>Määratud kursused</h3>
+            <p>{{ grants().length }} ligipääsu</p>
+          </div>
+        </div>
+        @if (grants().length > 0) {
+          <ul class="rights-list">
+            @for (grant of grants(); track grant.id) {
+              <li class="right-row">
+                <span class="resource-mark course-mark" aria-hidden="true">K</span>
+                <span class="right-detail"
+                  ><strong>{{ grant.courseId }}</strong
+                  ><small
+                    >{{ formatDateTime(grant.validFrom) }} <span aria-hidden="true">→</span>
+                    {{ grant.validUntil ? formatDateTime(grant.validUntil) : 'Tähtajatu' }}</small
+                  ></span
+                >
+                <span
+                  class="right-state"
+                  [class.status-upcoming]="grant.status === 'UPCOMING'"
+                  [class.status-expired]="grant.status === 'EXPIRED'"
+                  >{{ statusLabel(grant.status) }}</span
+                >
+                <span class="right-actions"
+                  ><button class="edit-button" type="button" (click)="editGrant(grant)">
+                    Muuda</button
+                  ><button class="remove-button" type="button" (click)="deleteGrant(grant)">
+                    Eemalda
+                  </button></span
+                >
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="empty-rights">
+            <strong>Ühtegi kursuseõigust pole määratud</strong
+            ><span>Lisa esimene seos alloleva vormi kaudu.</span>
+          </div>
+        }
+
+        <form class="rights-form" (ngSubmit)="saveGrant()">
+          <div class="form-heading">
+            <div>
+              <h3>{{ editingGrantId() ? 'Muuda kursuse ligipääsu' : 'Lisa kursuse ligipääs' }}</h3>
+              <p>Ajad sisesta Eesti kohaliku aja järgi (Europe/Tallinn).</p>
+            </div>
+            @if (editingGrantId()) {
+              <button class="cancel-link" type="button" (click)="editingGrantId.set(null)">
+                Tühista
+              </button>
+            }
+          </div>
+          <div class="form-grid">
+            <label for="course-id"
+              >Kursuse ID<input
+                id="course-id"
+                name="courseId"
+                [ngModel]="courseId()"
+                (ngModelChange)="courseId.set($event)"
+                placeholder="Sisesta kursuse ID"
+                required
+            /></label>
+            <label for="course-from"
+              >Kehtib alates<input
+                id="course-from"
+                name="validFrom"
+                type="datetime-local"
+                [ngModel]="validFrom()"
+                (ngModelChange)="validFrom.set($event)"
+                required
+            /></label>
+            <label for="course-until"
+              >Kehtib kuni <span>(valikuline)</span
+              ><input
+                id="course-until"
+                name="validUntil"
+                type="datetime-local"
+                [ngModel]="validUntil()"
+                (ngModelChange)="validUntil.set($event)"
+            /></label>
+            <button class="save-button" type="submit" [disabled]="saving()">
+              {{ editingGrantId() ? 'Salvesta' : 'Lisa ligipääs' }}
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+  </section>
+}
+@if (message()) {
+  <p class="feedback" role="status">{{ message() }}</p>
+}
