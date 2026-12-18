@@ -9,7 +9,7 @@ Start all three APIs with the `local` Spring profile on ports `8081`, `8082`, an
 Install Postman CLI once, then run the wrapper from the repository root:
 
 ```powershell
-npm install --global --allow-scripts=postman-cli postman-cli@1.96.0
+npm install --global --allow-scripts=postman-cli postman-cli@1.102.0
 .\run-postman-tests.ps1
 ```
 
@@ -23,4 +23,4 @@ The runner writes a JUnit report to `tests/api/postman/target/postman-results.xm
 
 ## GitHub Actions
 
-The `Postman integration` workflow starts all three APIs with the local profile, waits for their health endpoints, and runs this collection with Postman CLI 1.96.0. Add the Access API bootstrap admin password as the repository Actions secret `POSTMAN_ADMIN_PASSWORD`. The workflow uploads the JUnit report as the `postman-junit-report` artifact and prints API logs if a job fails. Pull requests from forks are skipped because repository secrets are unavailable to them.
+The `Postman integration` workflow starts all three APIs with the local profile, waits for their health endpoints, and runs this collection with Postman CLI 1.102.0. Add the Access API bootstrap admin password as the repository Actions secret `POSTMAN_ADMIN_PASSWORD`. The workflow uploads the JUnit report as the `postman-junit-report` artifact and prints API logs if a job fails. Pull requests from forks are skipped because repository secrets are unavailable to them.

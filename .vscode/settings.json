@@ -1,0 +1,9 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[java]": {
+    "editor.defaultFormatter": "JoseVSeb.google-java-format-for-vs-code"
+  },
+  "java.format.settings.google.version": "1.36.1",
+  "java.format.settings.google.extra": "--aosp"
+}

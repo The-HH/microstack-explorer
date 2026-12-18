@@ -9,6 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,7 @@ import org.springframework.util.StringUtils;
 
 @Slf4j
 @Component
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class InitialAdminBootstrap implements ApplicationRunner {
     private final AccessUserJpaRepository users;
     private final PasswordEncoder passwordEncoder;
@@ -53,8 +56,8 @@ public class InitialAdminBootstrap implements ApplicationRunner {
             throw new IllegalStateException(
                     "Bootstrap administrator password must contain 16 to 72 UTF-8 bytes");
         }
-        if (users.findByUsername(username).isPresent()) {
-            log.info("Initial administrator bootstrap skipped because the configured username already exists");
+        if (users.count() > 0) {
+            log.info("Initial administrator bootstrap skipped because the user table is not empty");
             return;
         }
 
