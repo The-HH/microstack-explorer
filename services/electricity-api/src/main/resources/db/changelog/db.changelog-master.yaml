@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: changes/001-create-person-eic-access.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/002-create-consumption-data.sql
+      relativeToChangelogFile: true
