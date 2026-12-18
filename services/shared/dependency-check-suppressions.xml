@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd">
+  <suppress until="2027-03-04">
+    <notes><![CDATA[
+      CVE-2026-53914 describes unsafe deserialization in Kotlin build-cache metadata,
+      fixed by JetBrains in Kotlin 2.4.20. The reported artifact is only kotlin-stdlib
+      2.2.21, brought in as a runtime dependency through okhttp-jvm 5.5.0 and the
+      OpenTelemetry OTLP exporter. This Java/Maven project does not use the Kotlin
+      Gradle build-cache component described by the advisory. Reassess this narrow
+      suppression before 2027-03-04, especially if the dependency path changes.
+    ]]></notes>
+    <packageUrl regex="true">^pkg:maven/org\.jetbrains\.kotlin/kotlin-stdlib@2\.2\.21$</packageUrl>
+    <cve>CVE-2026-53914</cve>
+  </suppress>
+</suppressions>
