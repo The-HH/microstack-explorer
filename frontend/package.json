@@ -42,7 +42,7 @@
   "devDependencies": {
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
-    "@angular/compiler-cli": "22.3.3",
+    "@angular/compiler-cli": "22.3.4",
     "@playwright/test": "^1.66.0",
     "@vitest/coverage-v8": "^5.1.2",
     "happy-dom": "^21.0.4",
